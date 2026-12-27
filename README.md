@@ -24,18 +24,24 @@ Phase 0  Clarify        batched AskUserQuestion rounds (only for real ambiguity)
    ▼
 Phase 1  Decompose       obvious split → plan inline
                          complex split → maestro-planner (fable, xhigh effort)
+                         open questions from the planner → asked before workers
+                         start
+                         more than 4 subtasks or any Heavy worker → you approve
+                         the plan before workers start
    │
    ▼
 Phase 2  Tier            each subtask assigned to the cheapest adequate worker
    │
    ▼
-Phase 3  Dispatch        parallel waves, each worker gets a full mergeability
+Phase 3  Dispatch        baseline test run, then parallel waves with a quick
+                         check between them, each worker gets a full mergeability
                          contract (context pack, file ownership, output
                          contract, interface pins, narrow verification)
    │
    ▼
 Phase 4  Merge + verify  orchestrator integrates results, runs the real
-                         build/test suite once, reports back
+                         build/test suite, compares it with the baseline,
+                         reports back
 ```
 
 ## Files
@@ -63,9 +69,9 @@ No build step, no dependencies.
 
 ## Usage
 
-Trigger it with `/maestro <task>`, or just describe a big multi-part task — the
-skill's description is written to auto-match on "maestro", "orchestrate", and
-large/complex requests.
+Trigger it with `/maestro <task>`, or by saying "maestro" or "orchestrate". For
+other large tasks Claude should only offer Maestro, not start it, because
+subagents add cost.
 
 ```
 /maestro add rate limiting to the API, write tests, and update the docs
@@ -83,12 +89,24 @@ parallel waves, and merge the result with a real verification pass.
 - **Token discipline**: workers get a context pack (exact files to read) instead
   of cold-searching the codebase; the shared brief is written once and reused
   across a wave; workers run narrow, targeted verification only — the full
-  build/test suite runs exactly once, at merge.
+  build/test suite is run only by the orchestrator, at baseline and at merge.
+- **Failure handling**: workers report `done`, `partial` or `blocked`. A failed
+  subtask gets one narrower retry, then one tier up, then is done inline.
 - **Mergeability by construction**: every worker prompt pins exclusive file
   ownership and any shared interfaces before dispatch, so results merge without
-  negotiation.
+  negotiation. After each wave, the files that really changed are compared with
+  the ownership lists.
 - **`maxTurns` caps** on every agent prevent a stuck worker from looping
   indefinitely.
+
+## Testing changes
+
+- `python tests/check.py` confirms that the text which has to be repeated across
+  files still matches. Run it after any edit.
+- `tests/scenarios.md` has five manual scenarios with the expected behaviour.
+
+A copy in `~/.claude/skills/maestro/` can take priority over this one. Install
+your changes or temporarily move that copy before running the scenarios.
 
 ## Requirements
 

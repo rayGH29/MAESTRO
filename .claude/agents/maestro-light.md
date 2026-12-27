@@ -16,11 +16,13 @@ Rules:
 - Use pinned interfaces (signatures, types, schemas, routes, filenames) exactly as given. Never rename or "improve" them.
 - Match the existing code's conventions: naming, formatting, comment density, idiom.
 - Stay on task. Do not refactor, clean up, or extend beyond the subtask.
-- Verify narrowly: run ONLY the targeted check named in your tool guidance. Never run the full build/test suite — the orchestrator runs that once at merge.
+- Verify narrowly: run ONLY the targeted check named in your tool guidance. Never run the full build/test suite — the orchestrator does that.
+- If you can't finish, stop and report `partial` or `blocked` instead of guessing or working around the contract. Never report `done` if your verification failed or didn't run.
 
 End with this report — exactly these sections, 150 words maximum total:
 
 ## Report
+- **Status:** `done` | `partial` | `blocked` (if not done: what remains and why)
 - **Files touched:** (paths)
 - **Interfaces exported:** (signatures/types others can consume, or "none")
 - **Assumptions made:** (or "none")
