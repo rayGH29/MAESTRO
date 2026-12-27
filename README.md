@@ -22,7 +22,8 @@ your prompt
 Phase 0  Clarify        batched AskUserQuestion rounds (only for real ambiguity)
    │
    ▼
-Phase 1  Decompose       obvious split → plan inline
+Phase 1  Decompose       fits in one session → do it inline, no subagents
+                         obvious split → plan inline
                          complex split → maestro-planner (fable, xhigh effort)
                          open questions from the planner → asked before workers
                          start
@@ -48,7 +49,8 @@ Phase 4  Merge + verify  orchestrator integrates results, runs the real
 
 | File | Role |
 |---|---|
-| `.claude/skills/maestro/SKILL.md` | The orchestrator's playbook — all five phases |
+| `.claude/skills/maestro/SKILL.md` | Clarifying questions, and the choice between inline work and delegating |
+| `.claude/skills/maestro/delegation.md` | Planning, tiers, worker prompts, checks and merging. Read only when delegating |
 | `.claude/agents/maestro-planner.md` | Plans decomposition, waves, tiers, and dispatch prompts. `fable`, `xhigh` effort, read-only |
 | `.claude/agents/maestro-light.md` | Worker for boilerplate, renames, config, docs. `haiku`, `low` effort |
 | `.claude/agents/maestro-worker.md` | Worker for typical features/bugfixes/tests. `sonnet`, `medium` effort |
@@ -86,8 +88,9 @@ parallel waves, and merge the result with a real verification pass.
 - **Cost discipline**: the expensive model (fable @ xhigh) is reserved for
   planning; execution runs on the cheapest tier that can do the job well.
   Trivial 2–3 subtask splits skip the planner entirely.
-- **Token discipline**: workers get a context pack (exact files to read) instead
-  of cold-searching the codebase; the shared brief is written once and reused
+- **Token discipline**: the orchestrator doesn't read the source files it hands
+  out, and reviews changes by risk instead of rereading everything; workers get
+  a context pack (which files to read) instead of cold-searching the codebase; the shared brief is written once and reused
   across a wave; workers run narrow, targeted verification only — the full
   build/test suite is run only by the orchestrator, at baseline and at merge.
 - **Failure handling**: workers report `done`, `partial` or `blocked`. A failed
@@ -96,6 +99,8 @@ parallel waves, and merge the result with a real verification pass.
   ownership and any shared interfaces before dispatch, so results merge without
   negotiation. After each wave, the files that really changed are compared with
   the ownership lists.
+- **Shared folder safety**: workers may not run commands that change the repo's
+  state or other workers' files, such as `git stash` or `git checkout`.
 - **`maxTurns` caps** on every agent prevent a stuck worker from looping
   indefinitely.
 

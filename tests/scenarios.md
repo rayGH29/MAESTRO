@@ -11,7 +11,7 @@ Choose a function used in no more than 3 files.
 
 **Expect**
 - [ ] No questions
-- [ ] No subagents; the work is done inline
+- [ ] No subagents; the work is done inline, without reading `delegation.md`
 
 ## 2. Vague task
 
@@ -25,18 +25,21 @@ Choose a function used in no more than 3 files.
 
 ## 3. Obvious split
 
-**Prompt:** `/maestro write missing tests for <module A>, <module B> and <module C>`
+**Prompt:** `/maestro use subagents to write missing tests for <module A>, <module B> and <module C>`
 Choose three unrelated modules, each needing a fair amount of reading.
 
 **Expect**
+- [ ] Reads `delegation.md`, but not the three modules' source, before dispatching
 - [ ] Runs the baseline suite before dispatching
 - [ ] Skips the planner and dispatches all three workers in one message
 - [ ] Compares changed files with the ownership lists
+- [ ] No worker runs `git stash`, `checkout`, `reset` or similar
+- [ ] Reviews chosen files, never the whole diff, and says which files it didn't review
 - [ ] Runs the full suite at merge and compares it with the baseline
 
 ## 4. Dependent split
 
-**Prompt:** `/maestro add <feature> with a storage layer, an API, a UI and docs`
+**Prompt:** `/maestro use subagents to add <feature> with a storage layer, an API, a UI and docs`
 
 **Expect**
 - [ ] Uses `maestro-planner`, and waits for its plan

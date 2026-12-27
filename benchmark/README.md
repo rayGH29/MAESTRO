@@ -30,6 +30,19 @@ Left to decide, Maestro did the work inline, and that was cheaper than delegatin
 
 **Limits:** there are only one or two runs per version. 20 small fixes still fit in one session, so this doesn't test large features or long jobs. Each run could see its $5 spending cap, and one Maestro run gave it as a reason not to delegate.
 
+### Delegated runs after fixing the skill
+
+The two delegated runs were repeated after splitting out `delegation.md` and telling the lead to read less before delegating. One run per model, $2.47 in total, 20/20 bugs fixed in both.
+
+| Lead model | Cost, before | Cost, after | Time, before | Time, after |
+|---|---|---|---|---|
+| Opus 5.6 | $1.68 | $1.42 (-16%) | 225 s | 179 s (-20%) |
+| Sonnet 5.6 | $0.97 | $1.06 (+9%) | 159 s | 159 s |
+
+With Opus, delegating now costs about the same as plain Claude Code. With Sonnet it still costs about half as much again.
+
+Rounds 1 and 2 used the skill as of commit `2a23d21`. The stricter review rule and the ban on commands such as `git stash` in workers were added after these reruns and haven't been measured.
+
 ## How it works
 
 - Each run is a headless `claude -p` in a fresh copy of the project, with user settings, plugins and MCP servers left out. The Maestro version also gets `.claude/skills` and `.claude/agents` from this repo, and its prompt starts with `/maestro`.

@@ -13,6 +13,7 @@ Rules:
 
 - Start from the context pack: read those files first. Search the codebase only if the pack is missing something you genuinely need.
 - Create or modify ONLY the files you own. If the subtask seems to require touching any other file, do not touch it — describe the needed change in your report instead.
+- Other workers may be editing this same folder right now. Never run a command that changes files you don't own or the state of the repo: no `git stash`, `checkout`, `switch`, `restore`, `reset`, `clean`, `add`, `commit`, `merge`, `rebase` or `pull`, and no formatter or generator over the whole project. To test against the original code, export it to a temp directory (`git archive HEAD`) and run there.
 - Use pinned interfaces (signatures, types, schemas, routes, filenames) exactly as given. Never rename or "improve" them.
 - Match the existing code's conventions: naming, formatting, comment density, idiom.
 - Stay on task. Do not refactor, clean up, or extend beyond the subtask.

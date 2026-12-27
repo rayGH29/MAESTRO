@@ -16,7 +16,7 @@ from pathlib import Path
 import large_tasks
 import tasks
 
-TOTAL_CAP, RUN_CAP, TIMEOUT, PARALLEL_PAIRS = 18.5, 5.0, 40 * 60, 1  # round 1 used 24.0, 3.0; round 2 has what was left of $25
+TOTAL_CAP, RUN_CAP, TIMEOUT, PARALLEL_PAIRS = 8.6, 5.0, 40 * 60, 1  # US dollars per OUT_DIR and per run; raise the first for a full round
 MAESTRO = Path(__file__).resolve().parent.parent / ".claude"
 MODELS = {"opus": "claude-opus-5-6", "sonnet": "claude-sonnet-5-6"}
 lock = threading.Lock()
