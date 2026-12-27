@@ -37,14 +37,16 @@ def run_one(out, task, model, arm, repeat=1):
     project = folder / "shopkit"
     large = task == "issues"
     large_tasks.build(project) if large else tasks.build(task, project)
-    if arm == "maestro":
+    if arm != "plain":
         for part in ("skills", "agents"):
             shutil.copytree(MAESTRO / part, project / ".claude" / part)
     (project / ".gitignore").write_text("__pycache__/\n.claude/\n", encoding="utf-8")
     git(project, "init", "-q")
     git(project, "add", "-A")
     git(project, "commit", "-qm", "Start")
-    prompt = ("/maestro " if arm == "maestro" else "") + (large_tasks.PROMPT if large else tasks.PROMPTS[task])
+    prompt = ("/maestro " if arm != "plain" else "") + (large_tasks.PROMPT if large else tasks.PROMPTS[task])
+    if arm == "delegate":  # not Maestro's own choice: shows what delegation costs and gains
+        prompt += " Delegate the fixes to Maestro's subagents instead of doing them inline."
     command = [shutil.which("claude"), "-p", "--model", MODELS[model], "--output-format", "stream-json", "--verbose",
                "--setting-sources", "project", "--strict-mcp-config", "--permission-mode", "auto", "--max-budget-usd", str(RUN_CAP)]
     env = {k: v for k, v in os.environ.items() if k not in ("CLAUDECODE", "CLAUDE_EFFORT")}
