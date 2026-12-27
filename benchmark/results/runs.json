@@ -441,12 +441,46 @@
    "output_tokens": 31182,
    "total_tokens": 1301443,
    "subagents": 3
+  },
+  {
+   "run": "r3-issues-opus-delegate-1",
+   "round": 3,
+   "task": "Fix 20 issues, 26k lines",
+   "model": "Opus",
+   "version": "Maestro, delegating after fixes",
+   "passed": 20,
+   "hidden_tests": 20,
+   "broken": 0,
+   "seconds": 178.7,
+   "cost_usd": 1.4172,
+   "new_input_tokens": 220949,
+   "cached_input_tokens": 833260,
+   "output_tokens": 41108,
+   "total_tokens": 1095317,
+   "subagents": 3
+  },
+  {
+   "run": "r3-issues-sonnet-delegate-1",
+   "round": 3,
+   "task": "Fix 20 issues, 26k lines",
+   "model": "Sonnet",
+   "version": "Maestro, delegating after fixes",
+   "passed": 20,
+   "hidden_tests": 20,
+   "broken": 0,
+   "seconds": 158.5,
+   "cost_usd": 1.0567,
+   "new_input_tokens": 208962,
+   "cached_input_tokens": 1138670,
+   "output_tokens": 35272,
+   "total_tokens": 1382904,
+   "subagents": 3
   }
  ],
  "meta": [
   {
    "label": "export.py",
-   "value": "\"\"\"Turn run folders into the results page's data file. python export.py OUT.json ROUND=RUNS_DIR ...\"\"\"\nimport json\nimport sys\nfrom pathlib import Path\n\nTASKS = {\"fix\": \"Small fix\", \"modules\": \"Three modules\", \"returns\": \"Returns feature\", \"audit\": \"Find 12 bugs\"}\nVERSIONS = {\"plain\": \"Plain\", \"maestro\": \"Maestro\", \"delegate\": \"Maestro, told to delegate\"}\nrows = []\nfor item in sys.argv[2:]:\n    number, folder = item.split(\"=\", 1)\n    for path in sorted(Path(folder).glob(\"*/result.json\")):\n        r = json.loads(path.read_text(encoding=\"utf-8\"))\n        total = lambda key: sum(m[key] for m in r[\"models\"].values())\n        rows.append({\n            \"run\": f\"r{number}-{r['task']}-{r['model']}-{r['arm']}\" + (f\"-{r['repeat']}\" if r.get(\"repeat\") else \"\"),\n            \"round\": int(number),\n            \"task\": TASKS.get(r[\"task\"], r.get(\"label\", r[\"task\"])),\n            \"model\": r[\"model\"].capitalize(),\n            \"version\": VERSIONS[r[\"arm\"]],\n            \"passed\": r[\"passed\"], \"hidden_tests\": r[\"hidden\"], \"broken\": len(r[\"regressions\"]),\n            \"seconds\": r[\"wall_seconds\"], \"cost_usd\": round(r[\"cost\"], 4),\n            \"new_input_tokens\": total(\"inputTokens\") + total(\"cacheCreationInputTokens\"),\n            \"cached_input_tokens\": total(\"cacheReadInputTokens\"),\n            \"output_tokens\": total(\"outputTokens\"),\n            \"total_tokens\": sum(total(k) for k in (\"inputTokens\", \"cacheCreationInputTokens\", \"cacheReadInputTokens\", \"outputTokens\")),\n            \"subagents\": len(r[\"agents\"]),\n        })\norder = {name: n for n, name in enumerate(TASKS.values())}\nrows.sort(key=lambda r: (r[\"round\"], order.get(r[\"task\"], 99), r[\"model\"], list(VERSIONS.values()).index(r[\"version\"])))\nmeta = [{\"label\": \"export.py\", \"value\": Path(__file__).read_text(encoding=\"utf-8\"), \"type\": \"code\", \"lang\": \"python\"},\n        {\"label\": \"Input\", \"value\": \"result.json of each benchmark run, reported by Claude Code\"}]\nPath(sys.argv[1]).write_text(json.dumps({\"rows\": rows, \"meta\": meta}, indent=1), encoding=\"utf-8\")\nprint(len(rows), \"rows\")\n",
+   "value": "\"\"\"Turn run folders into the results page's data file. python export.py OUT.json ROUND=RUNS_DIR ...\"\"\"\nimport json\nimport sys\nfrom pathlib import Path\n\nTASKS = {\"fix\": \"Small fix\", \"modules\": \"Three modules\", \"returns\": \"Returns feature\", \"audit\": \"Find 12 bugs\"}\nVERSIONS = {\"plain\": \"Plain\", \"maestro\": \"Maestro\", \"delegate\": \"Maestro, told to delegate\"}\nAFTER = \"Maestro, delegating after fixes\"  # round 3 reran the delegated runs with the changed skill\nrows = []\nfor item in sys.argv[2:]:\n    number, folder = item.split(\"=\", 1)\n    for path in sorted(Path(folder).glob(\"*/result.json\")):\n        r = json.loads(path.read_text(encoding=\"utf-8\"))\n        total = lambda key: sum(m[key] for m in r[\"models\"].values())\n        rows.append({\n            \"run\": f\"r{number}-{r['task']}-{r['model']}-{r['arm']}\" + (f\"-{r['repeat']}\" if r.get(\"repeat\") else \"\"),\n            \"round\": int(number),\n            \"task\": TASKS.get(r[\"task\"], r.get(\"label\", r[\"task\"])),\n            \"model\": r[\"model\"].capitalize(),\n            \"version\": AFTER if number == \"3\" else VERSIONS[r[\"arm\"]],\n            \"passed\": r[\"passed\"], \"hidden_tests\": r[\"hidden\"], \"broken\": len(r[\"regressions\"]),\n            \"seconds\": r[\"wall_seconds\"], \"cost_usd\": round(r[\"cost\"], 4),\n            \"new_input_tokens\": total(\"inputTokens\") + total(\"cacheCreationInputTokens\"),\n            \"cached_input_tokens\": total(\"cacheReadInputTokens\"),\n            \"output_tokens\": total(\"outputTokens\"),\n            \"total_tokens\": sum(total(k) for k in (\"inputTokens\", \"cacheCreationInputTokens\", \"cacheReadInputTokens\", \"outputTokens\")),\n            \"subagents\": len(r[\"agents\"]),\n        })\norder = {name: n for n, name in enumerate(TASKS.values())}\nrows.sort(key=lambda r: (r[\"round\"], order.get(r[\"task\"], 99), r[\"model\"], [*VERSIONS.values(), AFTER].index(r[\"version\"])))\nmeta = [{\"label\": \"export.py\", \"value\": Path(__file__).read_text(encoding=\"utf-8\"), \"type\": \"code\", \"lang\": \"python\"},\n        {\"label\": \"Input\", \"value\": \"result.json of each benchmark run, reported by Claude Code\"}]\nPath(sys.argv[1]).write_text(json.dumps({\"rows\": rows, \"meta\": meta}, indent=1), encoding=\"utf-8\")\nprint(len(rows), \"rows\")\n",
    "type": "code",
    "lang": "python"
   },
