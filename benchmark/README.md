@@ -4,7 +4,7 @@ Runs the same task in Claude Code with and without Maestro, and compares cost, t
 
 ## Round 1: small project
 
-16 runs on a 1,000-line project: 4 tasks, 2 lead models, one run per version. Total cost $5.57. Raw rows: `results/runs.json`.
+16 runs on a 1,000-line project: 4 tasks, 2 lead models, one run per version. Total cost $5.57. Raw rows for both rounds: `results/runs.json`.
 
 | Lead model | Cost, plain | Cost, Maestro | Hidden tests passed |
 |---|---|---|---|
@@ -15,7 +15,20 @@ Time was within 1% for both models. Maestro never started a subagent, because ea
 
 ## Round 2: large project
 
-In progress. 20 bugs planted in a renamed copy of a 26,000-line library, each with a report that describes only the symptom.
+10 runs on a renamed copy of a 26,000-line library with 20 planted bugs, each with a report that describes only the symptom. Total cost $10.82. Every run fixed all 20 bugs, and none broke the tests that passed at the start.
+
+| Lead model | Version | Runs | Average cost | Average time | Subagents per run |
+|---|---|---|---|---|---|
+| Opus 5.6 | Plain | 2 | $1.40 | 167 s | 0 |
+| Opus 5.6 | Maestro | 2 | $1.46 (+4%) | 193 s (+16%) | 0 |
+| Opus 5.6 | Maestro, told to delegate | 1 | $1.68 (+20%) | 225 s (+35%) | 3 |
+| Sonnet 5.6 | Plain | 2 | $0.69 | 167 s | 0 |
+| Sonnet 5.6 | Maestro | 2 | $0.53 (-23%) | 128 s (-23%) | 0 |
+| Sonnet 5.6 | Maestro, told to delegate | 1 | $0.97 (+41%) | 159 s (-4%) | 3 |
+
+Left to decide, Maestro did the work inline, and that was cheaper than delegating it. Sonnet's saving didn't come from subagents and may be chance.
+
+**Limits:** there are only one or two runs per version. 20 small fixes still fit in one session, so this doesn't test large features or long jobs. Each run could see its $5 spending cap, and one Maestro run gave it as a reason not to delegate.
 
 ## How it works
 
@@ -37,6 +50,7 @@ Needs Python with a pip that bundles `rich` 14.2.0 (tested with Python 3.14 and 
 python -B tasks.py                               # check round 1 scoring, free
 python -B large_tasks.py                         # check round 2 scoring, free
 python -B run.py OUT_DIR fix:sonnet issues:opus  # run comparisons
+python -B run.py OUT_DIR --one issues:opus:delegate:1  # one run, told to delegate
 ```
 
 The round 2 project is built from your own pip installation: [rich](https://github.com/Textualize/rich) (MIT, Copyright (c) 2020 Will McGugan) and [pygments](https://pygments.org) (BSD). `large_tasks.py` quotes a few lines of `rich`.
